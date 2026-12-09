@@ -11,13 +11,14 @@ public class Hero {
         this.totalTime = 0;
     }
 
-    public void move(Point from, Point to) {
+    // true when the hero really moved
+    public boolean move(Point from, Point to) {
         System.out.println("Hero moves from " + from + " to " + to + " by: " + currentStrategy.getClass().getSimpleName());
 
         int manaNeeded = currentStrategy.getManaCost(from, to);
         if (manaNeeded > mana) {
             System.out.println("Not enough mana: " + manaNeeded + " needed, only " + mana + " left");
-            return;
+            return false;
         }
 
         currentStrategy.execute(from, to);
@@ -27,6 +28,7 @@ public class Hero {
         totalTime += timeNeeded;
 
         System.out.printf("Cost: %.1f time units and %d mana. Total time: %.1f, mana left: %d%n", timeNeeded, manaNeeded, totalTime, mana);
+        return true;
     }
 
     public void setMoveStrategy(MoveStrategy newStrategy) {

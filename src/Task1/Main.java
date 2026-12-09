@@ -1,29 +1,49 @@
 package Task1;
 
+import java.util.Scanner;
+
 public class Main {
     public static void main(String[] args) {
-    	// Route A -> B -> C -> D -> E, the movement method changes on every move
-        Point pointA = new Point(0, 0);
-        Point pointB = new Point(10, 0);
-        Point pointC = new Point(30, 0);
-        Point pointD = new Point(30, 40);
-        Point pointE = new Point(30, 90);
+        Scanner scanner = new Scanner(System.in);
 
+        // the hero starts here, every next move goes from the point he reached
+        Point current = new Point(0, 0);
         Hero hero = new Hero(new Walk(), 100);
-        hero.move(pointA, pointB);
+        System.out.println("Hero starts at " + current + ", mana: " + hero.getMana());
 
-        hero.setMoveStrategy(new RideHorse());
-        hero.move(pointB, pointC);
+        boolean running = true;
+        while (running) {
+            int choice = readInt(scanner, "Move method: 1 - walk, 2 - ride a horse, 3 - fly, 4 - teleport\n"
+                    + "5 - restore 50 mana, 0 - exit\nChoice: ");
 
-        hero.setMoveStrategy(new Fly());
-        hero.move(pointC, pointD);
+            switch (choice) {
+                case 1 -> hero.setMoveStrategy(new Walk());
+                case 2 -> hero.setMoveStrategy(new RideHorse());
+                case 3 -> hero.setMoveStrategy(new Fly());
+                case 4 -> hero.setMoveStrategy(new Teleport());
+                case 5 -> hero.restoreMana(50);
+                case 0 -> running = false;
+                default -> System.out.println("Unknown method: " + choice);
+            }
 
-        // Try to teleport, not enough mana. Restore and try again.
-        hero.setMoveStrategy(new Teleport());
-        hero.move(pointD, pointE);
-        hero.restoreMana(50);
-        hero.move(pointD, pointE);
+            Point destination = new Point(readInt(scanner, "Destination x: "), readInt(scanner, "Destination y: "));
+            if (hero.move(current, destination)) {
+                current = destination;
+            }
+            System.out.println("Hero is now at " + current);
+        }
 
         System.out.printf("Total movement time: %.1f time units, mana left: %d%n", hero.getTotalTime(), hero.getMana());
+        scanner.close();
+    }
+
+    private static int readInt(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            if (scanner.hasNextInt()) {
+                return scanner.nextInt();
+            }
+            System.out.println("An integer is expected, but got: " + scanner.next());
+        }
     }
 }
